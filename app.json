@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Mapa BRAS Teste",
+    "slug": "mapa-bras-teste",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "br.mapabras.teste"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "isIosBackgroundLocationEnabled": true,
+          "locationAlwaysAndWhenInUsePermission": "O Mapa BRAS usa sua localização para gravar o trajeto da viagem e avisar quando você passar perto de uma loja, mesmo com a tela apagada.",
+          "locationWhenInUsePermission": "O Mapa BRAS usa sua localização para mostrar onde você está no mapa e marcar as lojas."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ]
+    ]
+  }
+}
