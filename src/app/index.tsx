@@ -18,6 +18,7 @@ import { Avatar, AVATAR_ANCHOR, type AvatarId } from '../components/Avatar';
 import { MapPins } from '../components/MapPins';
 import { AvisosDrawer } from '../components/AvisosDrawer';
 import { shouldRemindBackup } from '../lib/backupFormat';
+import { useAppActive } from '../lib/useAppActive';
 import { syncAlerts } from '../tracking/alerts';
 
 const temGoogle = Boolean(Constants.expoConfig?.extra?.temGoogleMaps);
@@ -27,6 +28,7 @@ type Group = { center: LatLng; items: StoreSummary[] };
 export default function MapaScreen() {
   const db = useDb();
   const insets = useSafeAreaInsets();
+  const active = useAppActive();
   const map = useRef<MapView>(null);
   const [avatar, setAvatar] = useState<AvatarId>(6);
   const [stores, setStores] = useState<StoreSummary[]>([]);
@@ -56,15 +58,18 @@ export default function MapaScreen() {
     setRemindBackup(shouldRemindBackup(b ? Number(b) : null, s.length, Date.now()));
   }, [db]);
 
+  // Só atualiza a tela enquanto o app está aberto: com a tela apagada, quem grava é a tarefa em segundo plano.
   useFocusEffect(
     useCallback(() => {
+      if (!active) return;
       reload();
+      setNow(Date.now());
       const timer = setInterval(() => {
         setNow(Date.now());
         reload();
       }, 10000);
       return () => clearInterval(timer);
-    }, [reload]),
+    }, [reload, active]),
   );
 
   useEffect(() => {
@@ -85,26 +90,31 @@ export default function MapaScreen() {
     });
   }, [db, reload]);
 
+  // GPS e bússola da tela (para o avatar) só ficam ligados com o app aberto.
   useEffect(() => {
-    let posSub: Location.LocationSubscription | null = null;
-    let headSub: Location.LocationSubscription | null = null;
+    if (!active) return;
+    let cancelled = false;
+    const subs: Location.LocationSubscription[] = [];
+    const keep = (s: Location.LocationSubscription) => (cancelled ? s.remove() : subs.push(s));
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
+      if (cancelled) return;
       if (status !== 'granted') {
         Alert.alert('Localização desligada', 'Ative a localização para o Mapa BRAS nos Ajustes do iPhone.');
         return;
       }
-      posSub = await Location.watchPositionAsync(
-        { accuracy: Location.Accuracy.High, distanceInterval: 3 },
-        (l) => setPos({ lat: l.coords.latitude, lng: l.coords.longitude }),
+      keep(
+        await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, distanceInterval: 3 }, (l) =>
+          setPos({ lat: l.coords.latitude, lng: l.coords.longitude }),
+        ),
       );
-      headSub = await Location.watchHeadingAsync((h) => setHeading(h.trueHeading >= 0 ? h.trueHeading : h.magHeading));
+      keep(await Location.watchHeadingAsync((h) => setHeading(h.trueHeading >= 0 ? h.trueHeading : h.magHeading)));
     })();
     return () => {
-      posSub?.remove();
-      headSub?.remove();
+      cancelled = true;
+      subs.forEach((s) => s.remove());
     };
-  }, []);
+  }, [active]);
 
   useEffect(() => {
     if (follow && pos) map.current?.animateCamera({ center: { latitude: pos.lat, longitude: pos.lng } });

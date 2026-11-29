@@ -29,7 +29,6 @@ export default function PlanejarScreen() {
     setWish(await listWishlist(db));
     setAll(await listStores(db));
     setCats(await listCategoryNames(db));
-    await syncAlerts(db);
   }, [db]);
 
   useFocusEffect(
@@ -172,6 +171,7 @@ export default function PlanejarScreen() {
                   onPress: async () => {
                     await setWantToGo(db, st.id, false);
                     await updateStore(db, st.id, { silencedTripId: null });
+                    await syncAlerts(db);
                     await reload();
                   },
                 },
