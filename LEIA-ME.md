@@ -1,4 +1,31 @@
-# Teste do Mapa BRAS no iPhone
+# Mapa BRAS no iPhone
+
+## Versão em construção: primeira entrega (mapa, avatar e marcação)
+
+O app novo chama-se **Mapa BRAS** e tem um identificador próprio. Ele é instalado **ao lado** do app de teste, sem substituí-lo. Depois de instalar o novo, você pode apagar o "Mapa BRAS Teste" do iPhone: segure o ícone e toque em **Remover app**.
+
+**Como instalar:**
+1. No GitHub, abra a aba **Actions**, entre na montagem mais recente do ramo `app-completo` e baixe o **MapaBRAS-teste-ipa** em **Artifacts**. O nome do arquivo continua o mesmo, mas o app dentro é o novo.
+2. No Sideloadly, escolha o arquivo pelo **botão de selecionar**; arrastar não funciona. Depois clique em **Start**.
+3. No iPhone: **Ajustes → Geral → VPN e Gerenciamento de Dispositivo → Confiar**, se ele pedir.
+
+**O que testar nesta entrega:**
+| # | Teste | O que deve acontecer |
+|---|-------|---------------------|
+| 1 | Abrir o app pela primeira vez | Aparecem os 6 avatares para escolher |
+| 2 | Andar um pouco | O avatar se move no mapa e a setinha aponta para onde você está virado |
+| 3 | Tocar em ◎ | O mapa volta para você. Um segundo toque faz o mapa seguir você (o botão fica azul) |
+| 4 | **Marcar loja aqui** com foto e texto | A loja aparece no mapa como um pino laranja |
+| 5 | Marcar só com texto, e depois só com foto | As duas salvam. Sem nenhum dos dois, aparece "Tire uma foto ou escreva algo" |
+| 6 | Marcar como **Galeria**, com box | O pino fica roxo |
+| 7 | Marcar de novo no mesmo lugar | O app pergunta "É a mesma loja?" e lista as lojas dali |
+| 8 | Tocar num pino | Aparece um cartão com a loja e o botão **Ir**, que abre o Google Maps |
+
+As telas Lojas, Próxima viagem, Minhas viagens e Ajustes ainda mostram "Em breve". A gravação com a tela apagada vem nas próximas entregas.
+
+---
+
+# Teste do Mapa BRAS no iPhone (app de teste antigo)
 
 Este é um app **de teste, descartável**. Ele só serve para provar que estas três coisas funcionam no seu iPhone, sem pagar a Apple:
 

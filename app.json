@@ -25,6 +25,14 @@
         {
           "enableRemoteNotifications": false
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "O Mapa BRAS usa a câmera para fotografar as peças e as lojas que você marca.",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "scheme": "mapabras"

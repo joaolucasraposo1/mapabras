@@ -5,7 +5,7 @@ name: Montar app iPhone
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, app-completo]
     paths-ignore:
       - 'docs/**'
       - '**.md'

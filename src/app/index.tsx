@@ -7,7 +7,8 @@ import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useDb } from '../lib/dbContext';
 import { listStores } from '../db/stores';
-import { getActiveTrip, listTripPoints, startTrip } from '../db/trips';
+import { getActiveTrip, listTripPoints } from '../db/trips';
+import { beginTrip } from '../tracking/trip';
 import { getSetting } from '../db/settings';
 import type { LatLng, StoreSummary, Trip, TripPoint } from '../db/types';
 import { clusterByDistance, pathKm } from '../lib/geo';
@@ -91,7 +92,7 @@ export default function MapaScreen() {
   }
 
   async function comecarViagem() {
-    const t = await startTrip(db);
+    const t = await beginTrip(db);
     setTrip(t);
   }
 
