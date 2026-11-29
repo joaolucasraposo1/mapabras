@@ -6,7 +6,7 @@ import * as Location from 'expo-location';
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useDb } from '../lib/dbContext';
-import { listStores } from '../db/stores';
+import { listStores, updateStore } from '../db/stores';
 import { getActiveTrip, listTripPoints } from '../db/trips';
 import { beginTrip } from '../tracking/trip';
 import { getSetting } from '../db/settings';
@@ -16,6 +16,8 @@ import { googlePlaceUrl } from '../lib/route';
 import { fmtDuration, fmtKm, starsText, storeTitle } from '../lib/display';
 import { Avatar, AVATAR_ANCHOR, type AvatarId } from '../components/Avatar';
 import { MapPins } from '../components/MapPins';
+import { AvisosDrawer } from '../components/AvisosDrawer';
+import { syncAlerts } from '../tracking/alerts';
 
 const temGoogle = Boolean(Constants.expoConfig?.extra?.temGoogleMaps);
 const ALBRAS = { latitude: -23.5432, longitude: -46.6205 };
@@ -35,6 +37,7 @@ export default function MapaScreen() {
   const [centered, setCentered] = useState(false);
   const [selected, setSelected] = useState<Group | null>(null);
   const [menu, setMenu] = useState(false);
+  const [avisos, setAvisos] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
   const reload = useCallback(async () => {
@@ -82,6 +85,10 @@ export default function MapaScreen() {
   }, [follow, pos]);
 
   const groups = useMemo(() => clusterByDistance(stores.filter((s) => !s.excluded), 15), [stores]);
+  const wishlist = useMemo(
+    () => stores.filter((s) => s.wantToGo && !s.excluded).sort((a, b) => (a.wishOrder ?? 0) - (b.wishOrder ?? 0)),
+    [stores],
+  );
   const km = useMemo(() => pathKm(points), [points]);
 
   function recenter() {
@@ -153,6 +160,16 @@ export default function MapaScreen() {
             </Pressable>
           )}
         </View>
+        <Pressable
+          style={s.roundBtn}
+          onPress={() => {
+            setMenu(false);
+            setAvisos(true);
+          }}
+          accessibilityLabel="Avisos"
+        >
+          <Text style={s.roundText}>🔔</Text>
+        </Pressable>
         <Pressable style={s.roundBtn} onPress={() => setMenu(!menu)} accessibilityLabel="Menu">
           <Text style={s.roundText}>☰</Text>
         </Pressable>
@@ -207,6 +224,28 @@ export default function MapaScreen() {
           <Text style={s.marcarText}>Marcar loja aqui</Text>
         </Pressable>
       </View>
+
+      <AvisosDrawer
+        open={avisos}
+        stores={wishlist}
+        top={insets.top}
+        onClose={() => setAvisos(false)}
+        onPlan={() => {
+          setAvisos(false);
+          router.push('/planejar');
+        }}
+        onFocus={(st) => {
+          setAvisos(false);
+          setFollow(false);
+          map.current?.animateCamera({ center: { latitude: st.lat, longitude: st.lng }, zoom: 18 });
+          setSelected({ center: st, items: [st] });
+        }}
+        onToggle={async (st, on) => {
+          await updateStore(db, st.id, { alertOn: on });
+          await reload();
+          await syncAlerts(db);
+        }}
+      />
     </View>
   );
 }
