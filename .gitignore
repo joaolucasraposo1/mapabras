@@ -43,3 +43,6 @@ yarn-error.*
 # Projeto nativo gerado na montagem (não editar à mão)
 /ios
 /android
+
+# Rascunhos de execução
+/.superpowers

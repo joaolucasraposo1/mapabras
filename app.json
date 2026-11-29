@@ -1,16 +1,17 @@
 {
   "expo": {
-    "name": "Mapa BRAS Teste",
-    "slug": "mapa-bras-teste",
+    "name": "Mapa BRAS",
+    "slug": "mapa-bras",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "br.mapabras.teste"
+      "bundleIdentifier": "br.mapabras.app"
     },
     "plugins": [
+      "expo-router",
       [
         "expo-location",
         {
@@ -25,6 +26,7 @@
           "enableRemoteNotifications": false
         }
       ]
-    ]
+    ],
+    "scheme": "mapabras"
   }
 }
