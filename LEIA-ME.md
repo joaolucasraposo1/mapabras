@@ -1,114 +1,70 @@
-# Mapa BRAS no iPhone
+# Mapa BRAS: como instalar e testar no iPhone
 
-## Versão em construção: primeira entrega (mapa, avatar e marcação)
+O app é montado de graça num computador Mac do GitHub e instalado no seu iPhone pelo **Sideloadly**, com o seu Apple ID. Você não precisa de Mac nem de conta paga da Apple.
 
-O app novo chama-se **Mapa BRAS** e tem um identificador próprio. Ele é instalado **ao lado** do app de teste, sem substituí-lo. Depois de instalar o novo, você pode apagar o "Mapa BRAS Teste" do iPhone: segure o ícone e toque em **Remover app**.
+---
 
-**Como instalar:**
-1. No GitHub, abra a aba **Actions**, entre na montagem mais recente do ramo `app-completo` e baixe o **MapaBRAS-teste-ipa** em **Artifacts**. O nome do arquivo continua o mesmo, mas o app dentro é o novo.
-2. No Sideloadly, escolha o arquivo pelo **botão de selecionar**; arrastar não funciona. Depois clique em **Start**.
-3. No iPhone: **Ajustes → Geral → VPN e Gerenciamento de Dispositivo → Confiar**, se ele pedir.
+## 1. Baixar o app
 
-**O que testar nesta entrega:**
+1. Abra https://github.com/joaolucasraposo1/mapabras/actions (você precisa estar logado).
+2. Clique na montagem mais recente que tenha o **círculo verde**.
+3. Desça até **Artifacts** e baixe **MapaBRAS-teste-ipa**. O nome é antigo, mas o app dentro é o Mapa BRAS completo.
+4. Descompacte o `.zip`: clique com o botão direito → **Extrair tudo**. Dentro está o arquivo `MapaBRAS-teste.ipa`.
+
+## 2. Instalar no iPhone
+
+1. Ligue o iPhone no PC pelo cabo, desbloqueie a tela e toque em **Confiar**.
+2. Abra o **Sideloadly**.
+3. Clique no **botão do ícone de app (IPA)** e escolha o arquivo. **Não arraste o arquivo**, porque não funciona.
+4. Confira se o seu iPhone aparece em **iDevice**, digite o seu Apple ID e clique em **Start**.
+5. Espere aparecer **Done**.
+6. No iPhone, se for a primeira vez: **Ajustes → Geral → VPN e Gerenciamento de Dispositivo** → seu Apple ID → **Confiar**.
+
+Na primeira vez, o **Modo de Desenvolvedor** precisa estar ligado: **Ajustes → Privacidade e Segurança → Modo de Desenvolvedor**.
+
+O app novo se chama **Mapa BRAS**. O antigo, **Mapa BRAS Teste**, pode ser apagado: segure o ícone → **Remover app**.
+
+## 3. A cada 7 dias: renovar
+
+O Apple ID gratuito faz o app parar de abrir depois de 7 dias.
+
+1. **Antes de renovar**, abra o app → ☰ → **Ajustes e backup** → **Exportar backup**, e salve o arquivo no app Arquivos ou mande para você mesmo no WhatsApp.
+2. Ligue o iPhone no PC e repita a parte 2 com o mesmo arquivo `.ipa`. As lojas e viagens continuam no app.
+3. Se algum dia sumirem, use **Ajustes → Importar backup**.
+
+---
+
+## 4. O que testar
+
+Anote o que acontecer em cada item e me conte, principalmente o que **não** funcionar.
+
+### Em casa
 | # | Teste | O que deve acontecer |
 |---|-------|---------------------|
 | 1 | Abrir o app pela primeira vez | Aparecem os 6 avatares para escolher |
-| 2 | Andar um pouco | O avatar se move no mapa e a setinha aponta para onde você está virado |
-| 3 | Tocar em ◎ | O mapa volta para você. Um segundo toque faz o mapa seguir você (o botão fica azul) |
-| 4 | **Marcar loja aqui** com foto e texto | A loja aparece no mapa como um pino laranja |
-| 5 | Marcar só com texto, e depois só com foto | As duas salvam. Sem nenhum dos dois, aparece "Tire uma foto ou escreva algo" |
-| 6 | Marcar como **Galeria**, com box | O pino fica roxo |
-| 7 | Marcar de novo no mesmo lugar | O app pergunta "É a mesma loja?" e lista as lojas dali |
-| 8 | Tocar num pino | Aparece um cartão com a loja e o botão **Ir**, que abre o Google Maps |
+| 2 | Tocar em ◎ (canto de baixo) | O mapa vai até você. Um segundo toque faz o mapa seguir você (o botão fica azul) |
+| 3 | **Marcar loja aqui** → foto e/ou texto → **Salvar** | O app pergunta se quer começar a viagem; depois aparece um pino laranja no mapa |
+| 4 | Marcar como **Galeria**, com o box | O pino fica roxo. Marcar de novo no mesmo lugar faz o app perguntar "É a mesma loja?" |
+| 5 | ☰ → **Lojas** → tocar numa loja | Dá para dar estrelas, criar categorias, "Quero ir aqui", "Excluir dos trajetos" e "Apagar loja" |
+| 6 | ☰ → **Próxima viagem** → digitar "Rua Henrique Dias, 150" → **+** | A loja entra na lista "Quero ir" e o iPhone pede a localização **Sempre** e as notificações. Aceite |
+| 7 | **Abrir rota no Google Maps** | O Google Maps abre com as lojas da lista, a pé |
+| 8 | 🔔 no mapa | Abre a aba lateral com os avisos; dá para desligar o aviso de uma loja |
+| 9 | ☰ → **Ajustes e backup** → **Exportar backup** e depois **Importar backup** | O backup é salvo e restaurado |
+| 10 | **Ajustes** → **Compartilhar** e **Exportar para Google Maps** | Abre o menu de compartilhar do iPhone com o arquivo |
 
-As telas Lojas, Próxima viagem, Minhas viagens e Ajustes ainda mostram "Em breve". A gravação com a tela apagada vem nas próximas entregas.
-
----
-
-# Teste do Mapa BRAS no iPhone (app de teste antigo)
-
-Este é um app **de teste, descartável**. Ele só serve para provar que estas três coisas funcionam no seu iPhone, sem pagar a Apple:
-
-1. O mapa do Google aparece dentro do app.
-2. O trajeto continua sendo gravado com o celular no bolso e a tela apagada.
-3. O iPhone avisa quando você chega perto de um ponto marcado.
-
-Se tudo funcionar, passamos para o app de verdade.
-
----
-
-## Parte 1: Contas (só uma vez)
-
-### 1.1 GitHub, onde o app é montado
-1. Crie uma conta gratuita em https://github.com.
-2. Clique em **New repository** e dê o nome `mapa-bras`.
-   - **Public (público):** a montagem é gratuita e sem limite. Qualquer pessoa pode ver o código, mas nenhum dado seu fica no código.
-   - **Private (privado):** só você vê. O plano gratuito permite cerca de 6 a 8 montagens por mês.
-3. Me envie o endereço do repositório (algo como `github.com/seu-usuario/mapa-bras`). Eu envio o código para lá. Quando eu fizer isso, o Windows vai abrir uma janela para você entrar no GitHub; essa parte é com você.
-
-### 1.2 Chave do Google Maps
-1. Acesse https://console.cloud.google.com e crie um projeto chamado `Mapa BRAS`.
-2. O Google vai pedir um cartão para criar a conta de faturamento. Mostrar o mapa no celular (o "Maps SDK for iOS") não é cobrado.
-3. No menu, vá em **APIs e serviços → Biblioteca**, procure **Maps SDK for iOS** e clique em **Ativar**.
-4. Vá em **APIs e serviços → Credenciais → Criar credenciais → Chave de API**.
-5. Clique na chave criada. Em **Restrições de API**, escolha **Restringir chave** e marque só o **Maps SDK for iOS**. Salve.
-   - Por enquanto, não restrinja por app: o programa de instalação pode mudar o identificador do app. Depois do teste, vamos travar a chave também por app.
-6. Por segurança, crie um **alerta de orçamento** de R$ 10 em **Faturamento → Orçamentos e alertas**.
-7. Copie a chave. **Não me mande a chave pelo chat.** Ela vai direto para o GitHub, no passo 1.3.
-
-### 1.3 Guardar a chave no GitHub
-No repositório: **Settings → Secrets and variables → Actions → New repository secret**.
-- Name: `GOOGLE_MAPS_API_KEY`
-- Secret: cole a chave do Google
-
----
-
-## Parte 2: Montar o app
-
-1. No repositório, abra a aba **Actions**, escolha **Montar app iPhone** e clique em **Run workflow**.
-2. Espere de 20 a 30 minutos, até aparecer um círculo verde.
-3. Clique na montagem e, embaixo, em **Artifacts**, baixe `MapaBRAS-teste-ipa`.
-4. O download é um `.zip`. Descompacte para tirar o arquivo `MapaBRAS-teste.ipa`.
-
-Se aparecer um X vermelho, me avise. Eu leio o erro e corrijo.
-
----
-
-## Parte 3: Instalar no iPhone
-
-### No PC (só uma vez)
-1. Instale o **iTunes** e o **iCloud** baixados do site da Apple, **não da Microsoft Store**:
-   - iTunes (64 bits): https://www.apple.com/itunes/download/win64
-   - iCloud: https://updates.cdn-apple.com/2020/windows/001-39935-20200911-1A70AA56-F448-11EA-8CC0-99D41950005E/iCloudSetup.exe
-   - Se já tiver as versões da Microsoft Store instaladas, desinstale-as antes.
-   - Depois de instalar, reinicie o PC.
-2. Instale o **Sideloadly** pelo site oficial, https://sideloadly.io.
-
-### Instalar o app
-1. Ligue o iPhone no PC pelo cabo. Desbloqueie o iPhone e toque em **Confiar** neste computador.
-2. Abra o Sideloadly e arraste o `MapaBRAS-teste.ipa` para dentro dele.
-3. Digite o seu Apple ID e clique em **Start**. Você mesmo digita a senha.
-   - Se preferir, crie um Apple ID separado só para isso.
-
-### No iPhone (só na primeira vez)
-1. **Ajustes → Privacidade e Segurança → Modo de Desenvolvedor**: ative e reinicie o iPhone.
-2. **Ajustes → Geral → VPN e Gerenciamento de Dispositivo**: toque no seu Apple ID e em **Confiar**.
-
-O app vale por **7 dias**. Depois disso, ligue o iPhone no PC e repita o "Instalar o app" com o mesmo arquivo. Leva cerca de 1 minuto.
-
----
-
-## Parte 4: O que testar
-
-Anote o que acontecer em cada item e me conte.
-
+### Na rua (na próxima saída, não precisa ser no Brás)
 | # | Teste | O que deve acontecer |
 |---|-------|---------------------|
-| 1 | Abrir o app | No alto aparece "Mapa: Google", e o mapa do Google mostra o Brás |
-| 2 | Tocar em **Começar a gravar trajeto** | O iPhone pede a localização. Escolha **Permitir ao usar o app** e depois **Mudar para "Sempre"** |
-| 3 | Bloquear a tela e andar uns 10 minutos com o celular no bolso | Uma barra ou ícone azul de localização aparece no alto do iPhone |
-| 4 | Desbloquear e abrir o app | O caminho aparece em roxo no mapa, com os km e os pontos no alto |
-| 5 | Tocar em **Criar aviso aqui**, afastar-se uns 200 m com a tela apagada e voltar | Chegam duas notificações: uma ao sair da área e outra ao voltar |
-| 6 | Deixar gravando por 1 hora | Anote quanto de bateria gastou |
+| 11 | Tocar em **Começar viagem**, bloquear o iPhone e andar 10 minutos | Aparece o ícone azul de localização no alto do iPhone. Ao abrir o app, o caminho aparece tracejado e os km sobem |
+| 12 | Planejar uma loja numa rua por onde você vai passar e passar a uns 80 m dela com a tela apagada | Chega a notificação **"Loja por perto"** |
+| 13 | Tocar na barra "● Gravando" → **Encerrar** | Aparece o resumo da viagem (tempo, km, paradas) |
+| 14 | ☰ → **Minhas viagens** | Km, paradas, ruas onde mais parou e lojas onde mais voltou |
+| 15 | Deixar gravando por 1 hora | Anote quanto de bateria gastou |
 
-Também é bom deixar o app fechado (deslizado para cima) durante um trecho e ver se o trajeto continua sendo gravado. Isso nos ajuda a saber como o iPhone se comporta.
+---
+
+## Para quem for mexer no código
+
+- Testes: `npx jest` · Tipos: `npx tsc --noEmit` · Lint: `npx eslint .`
+- O desenho do app está em `docs/2026-11-28-mapa-bras-design.md`, e o plano de construção em `docs/superpowers/plans/`.
+- Para ter o mapa do Google dentro do app, cadastre a chave `GOOGLE_MAPS_API_KEY` em Settings → Secrets → Actions do repositório e monte de novo.
