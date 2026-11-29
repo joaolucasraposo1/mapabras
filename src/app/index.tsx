@@ -8,7 +8,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useDb } from '../lib/dbContext';
 import { listStores, updateStore } from '../db/stores';
 import { getActiveTrip, listTripPoints } from '../db/trips';
-import { beginTrip, finishTrip } from '../tracking/trip';
+import { beginTrip, finishTrip, startTripTracking, tripNeedsResume } from '../tracking/trip';
 import { getSetting } from '../db/settings';
 import type { LatLng, StoreSummary, Trip, TripPoint } from '../db/types';
 import { clusterByDistance, pathKm } from '../lib/geo';
@@ -66,6 +66,23 @@ export default function MapaScreen() {
       return () => clearInterval(timer);
     }, [reload]),
   );
+
+  useEffect(() => {
+    tripNeedsResume(db).then((needs) => {
+      if (!needs) return;
+      Alert.alert('Sua viagem estava em andamento', 'Continuar gravando o caminho?', [
+        {
+          text: 'Encerrar viagem',
+          style: 'destructive',
+          onPress: async () => {
+            await finishTrip(db);
+            reload();
+          },
+        },
+        { text: 'Continuar', onPress: () => startTripTracking() },
+      ]);
+    });
+  }, [db, reload]);
 
   useEffect(() => {
     let posSub: Location.LocationSubscription | null = null;

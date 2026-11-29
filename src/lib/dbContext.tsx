@@ -1,23 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import type { Db } from '../db/db';
-import { openAppDb } from '../db/expoDb';
-import { migrate } from '../db/migrate';
+import { getAppDb } from '../db/appDb';
 
 const DbContext = createContext<Db | null>(null);
 
-let shared: Promise<Db> | null = null;
-
-/** Abre o banco uma vez por processo (o app e as tarefas em segundo plano usam o mesmo). */
-export function getAppDb(): Promise<Db> {
-  if (!shared) {
-    shared = openAppDb().then(async (db) => {
-      await migrate(db);
-      return db;
-    });
-  }
-  return shared;
-}
+export { getAppDb };
 
 export function DbProvider({ children }: { children: ReactNode }) {
   const [db, setDb] = useState<Db | null>(null);
