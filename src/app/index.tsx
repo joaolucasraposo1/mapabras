@@ -8,7 +8,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useDb } from '../lib/dbContext';
 import { listStores, updateStore } from '../db/stores';
 import { getActiveTrip, listTripPoints } from '../db/trips';
-import { beginTrip } from '../tracking/trip';
+import { beginTrip, finishTrip } from '../tracking/trip';
 import { getSetting } from '../db/settings';
 import type { LatLng, StoreSummary, Trip, TripPoint } from '../db/types';
 import { clusterByDistance, pathKm } from '../lib/geo';
@@ -103,6 +103,21 @@ export default function MapaScreen() {
     setTrip(t);
   }
 
+  function encerrarViagem() {
+    Alert.alert('Encerrar viagem?', 'O app para de gravar o caminho e mostra o resumo do dia.', [
+      { text: 'Continuar gravando', style: 'cancel' },
+      {
+        text: 'Encerrar',
+        onPress: async () => {
+          const id = await finishTrip(db);
+          setTrip(null);
+          setPoints([]);
+          if (id) router.push(`/viagem/${id}`);
+        },
+      },
+    ]);
+  }
+
   function ir(path: '/lojas' | '/planejar' | '/historico' | '/ajustes') {
     setMenu(false);
     router.push(path);
@@ -151,9 +166,12 @@ export default function MapaScreen() {
       <View style={[s.topo, { top: insets.top + 8 }]}>
         <View style={s.status}>
           {trip ? (
-            <Text style={s.statusText}>
-              <Text style={{ color: '#A32D2D' }}>● </Text>Gravando · {fmtDuration(now - trip.startedAt)} · {fmtKm(km)}
-            </Text>
+            <Pressable onPress={encerrarViagem} accessibilityRole="button" accessibilityHint="Encerrar viagem">
+              <Text style={s.statusText}>
+                <Text style={{ color: '#A32D2D' }}>● </Text>Gravando · {fmtDuration(now - trip.startedAt)} · {fmtKm(km)}
+              </Text>
+              <Text style={s.statusHint}>Toque para encerrar a viagem</Text>
+            </Pressable>
           ) : (
             <Pressable onPress={comecarViagem} accessibilityRole="button">
               <Text style={s.statusText}>Sem viagem · <Text style={s.link}>Começar viagem</Text></Text>
@@ -255,6 +273,7 @@ const s = StyleSheet.create({
   topo: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', gap: 8, alignItems: 'center' },
   status: { flex: 1, backgroundColor: 'white', borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14 },
   statusText: { fontSize: 16, fontWeight: '600' },
+  statusHint: { fontSize: 12, color: '#666', marginTop: 2 },
   link: { color: '#185FA5' },
   roundBtn: {
     width: 48, height: 48, borderRadius: 24, backgroundColor: 'white',
