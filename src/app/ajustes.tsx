@@ -69,7 +69,7 @@ export default function AjustesScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={s.wrap}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.wrap}>
       {busy && (
         <View style={s.busy}>
           <ActivityIndicator />

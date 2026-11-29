@@ -42,7 +42,7 @@ export default function HistoricoScreen() {
   const { stats } = data;
 
   return (
-    <ScrollView contentContainerStyle={s.wrap}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.wrap}>
       <Text style={s.sub}>Últimas {data.trips.length} viagem(ns)</Text>
       <View style={s.cards}>
         <View style={s.card}>

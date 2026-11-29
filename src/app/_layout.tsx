@@ -28,7 +28,14 @@ function AvatarGate() {
     );
   }
   return (
-    <Stack screenOptions={{ headerBackTitle: 'Voltar' }}>
+    <Stack
+      screenOptions={{
+        headerBackTitle: 'Voltar',
+        headerTransparent: false,
+        headerStyle: { backgroundColor: 'white' },
+        contentStyle: { backgroundColor: 'white' },
+      }}
+    >
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="marcar" options={{ presentation: 'modal', title: 'Nova marcação' }} />
       <Stack.Screen name="lojas/index" options={{ title: 'Lojas' }} />

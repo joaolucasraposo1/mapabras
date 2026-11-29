@@ -108,7 +108,7 @@ export default function PlanejarScreen() {
   const partes = Math.ceil(wish.length / 10);
 
   return (
-    <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
+    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
       <Text style={s.label}>Adicionar por endereço</Text>
       <View style={s.row}>
         <TextInput

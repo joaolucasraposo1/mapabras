@@ -137,7 +137,7 @@ export default function MarcarScreen() {
 
   if (candidates) {
     return (
-      <ScrollView contentContainerStyle={s.wrap}>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.wrap}>
         <Text style={s.big}>É a mesma loja?</Text>
         <Text style={s.sub}>Já existe loja marcada aqui perto.</Text>
         {candidates.map((c) => (
@@ -155,7 +155,7 @@ export default function MarcarScreen() {
 
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
         <Text style={s.sub}>{pos ? `📍 ${street ?? 'Endereço não identificado'} · agora` : 'Procurando sua localização…'}</Text>
 
         <Pressable style={s.photo} onPress={tirarFoto} accessibilityLabel="Tirar foto">

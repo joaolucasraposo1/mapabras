@@ -67,7 +67,7 @@ export default function LojaScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
+    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: storeTitle(store) }} />
 
       <Text style={s.label}>Nome (opcional)</Text>

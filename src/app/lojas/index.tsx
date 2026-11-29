@@ -28,6 +28,7 @@ export default function LojasScreen() {
 
   return (
     <FlatList
+      contentInsetAdjustmentBehavior="automatic"
       data={list}
       keyExtractor={(s) => s.id}
       contentContainerStyle={{ padding: 12, gap: 8 }}
