@@ -10,6 +10,7 @@ import { createStore, listStores } from '../db/stores';
 import { addVisit } from '../db/visits';
 import { getActiveTrip } from '../db/trips';
 import { beginTrip } from '../tracking/trip';
+import { syncAlerts } from '../tracking/alerts';
 import type { LatLng, StoreKind, StoreSummary } from '../db/types';
 import { resolveMarkPosition, sameStoreCandidates, validateMark } from '../lib/sameStore';
 import { savePhoto, photoUri } from '../lib/photos';
@@ -104,6 +105,7 @@ export default function MarcarScreen() {
       await addVisit(db, {
         storeId, tripId, at: Date.now(), note: note.trim() || null, photo, lat: pos.lat, lng: pos.lng,
       });
+      await syncAlerts(db);
       router.back();
     } finally {
       setBusy(false);

@@ -11,6 +11,7 @@ import { storeTitle } from '../../lib/display';
 import { googlePlaceUrl } from '../../lib/route';
 import { deletePhotos, photoUri } from '../../lib/photos';
 import { StarRating } from '../../components/StarRating';
+import { syncAlerts } from '../../tracking/alerts';
 import { CategoryPicker } from '../../components/CategoryPicker';
 
 const fmtDate = (t: number) =>
@@ -116,6 +117,7 @@ export default function LojaScreen() {
             style={[s.btnSec, store.wantToGo && s.btnOn]}
             onPress={async () => {
               await setWantToGo(db, store.id, !store.wantToGo);
+              await syncAlerts(db, { ask: !store.wantToGo });
               await reload();
             }}
           >

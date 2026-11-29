@@ -68,6 +68,7 @@ export default function MapaScreen() {
   );
 
   useEffect(() => {
+    syncAlerts(db);
     tripNeedsResume(db).then((needs) => {
       if (!needs) return;
       Alert.alert('Sua viagem estava em andamento', 'Continuar gravando o caminho?', [

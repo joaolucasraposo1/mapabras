@@ -59,6 +59,7 @@ export default function PlanejarScreen() {
         innerLocation: null, stars: null, sharedFrom: null, originId: null,
       });
       await setWantToGo(db, st.id, true);
+      await syncAlerts(db, { ask: true });
       setAddress('');
       await reload();
     } catch {
@@ -70,6 +71,7 @@ export default function PlanejarScreen() {
 
   async function adicionarFiltradas() {
     for (const s of candidates) await setWantToGo(db, s.id, true);
+    await syncAlerts(db, { ask: true });
     setPicking(false);
     await reload();
   }
