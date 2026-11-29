@@ -51,8 +51,10 @@ Se aparecer um X vermelho, me avise. Eu leio o erro e corrijo.
 
 ### No PC (só uma vez)
 1. Instale o **iTunes** e o **iCloud** baixados do site da Apple, **não da Microsoft Store**:
-   - https://www.apple.com/br/itunes/ (procure "Windows" e "outras versões")
-   - https://support.apple.com/pt-br/103232 (iCloud para Windows)
+   - iTunes (64 bits): https://www.apple.com/itunes/download/win64
+   - iCloud: https://updates.cdn-apple.com/2020/windows/001-39935-20200911-1A70AA56-F448-11EA-8CC0-99D41950005E/iCloudSetup.exe
+   - Se já tiver as versões da Microsoft Store instaladas, desinstale-as antes.
+   - Depois de instalar, reinicie o PC.
 2. Instale o **Sideloadly** pelo site oficial, https://sideloadly.io.
 
 ### Instalar o app
