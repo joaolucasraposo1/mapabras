@@ -17,6 +17,7 @@ import { fmtDuration, fmtKm, starsText, storeTitle } from '../lib/display';
 import { Avatar, AVATAR_ANCHOR, type AvatarId } from '../components/Avatar';
 import { MapPins } from '../components/MapPins';
 import { AvisosDrawer } from '../components/AvisosDrawer';
+import { shouldRemindBackup } from '../lib/backupFormat';
 import { syncAlerts } from '../tracking/alerts';
 
 const temGoogle = Boolean(Constants.expoConfig?.extra?.temGoogleMaps);
@@ -39,13 +40,20 @@ export default function MapaScreen() {
   const [menu, setMenu] = useState(false);
   const [avisos, setAvisos] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [remindBackup, setRemindBackup] = useState(false);
 
   const reload = useCallback(async () => {
-    const [s, t, a] = await Promise.all([listStores(db), getActiveTrip(db), getSetting(db, 'avatar')]);
+    const [s, t, a, b] = await Promise.all([
+      listStores(db),
+      getActiveTrip(db),
+      getSetting(db, 'avatar'),
+      getSetting(db, 'lastBackupAt'),
+    ]);
     setStores(s);
     setTrip(t);
     setPoints(t ? await listTripPoints(db, t.id) : []);
     if (a) setAvatar(Number(a) as AvatarId);
+    setRemindBackup(shouldRemindBackup(b ? Number(b) : null, s.length, Date.now()));
   }, [db]);
 
   useFocusEffect(
@@ -193,6 +201,12 @@ export default function MapaScreen() {
         </Pressable>
       </View>
 
+      {remindBackup && !menu && (
+        <Pressable style={[s.banner, { top: insets.top + 66 }]} onPress={() => router.push('/ajustes')}>
+          <Text style={s.bannerText}>Faça um backup das suas lojas · Abrir Ajustes</Text>
+        </Pressable>
+      )}
+
       {menu && (
         <View style={[s.menu, { top: insets.top + 64 }]}>
           {([
@@ -281,6 +295,8 @@ const s = StyleSheet.create({
   },
   roundOn: { backgroundColor: '#185FA5' },
   roundText: { fontSize: 22, color: '#191919' },
+  banner: { position: 'absolute', left: 12, right: 12, backgroundColor: '#FAEEDA', borderRadius: 12, padding: 12 },
+  bannerText: { color: '#633806', fontSize: 14, fontWeight: '500' },
   menu: { position: 'absolute', right: 12, backgroundColor: 'white', borderRadius: 14, paddingVertical: 6, minWidth: 220 },
   menuItem: { paddingVertical: 14, paddingHorizontal: 18 },
   menuText: { fontSize: 17 },
