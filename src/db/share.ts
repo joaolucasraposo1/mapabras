@@ -24,8 +24,8 @@ function alreadyHave(mine: StoreSummary[], s: SharedStore): boolean {
 export async function mergeShare(
   db: Db,
   data: unknown,
-  photos: Record<string, Uint8Array>,
-  savePhoto: (name: string, bytes: Uint8Array) => Promise<string>,
+  photos: Set<string>,
+  savePhoto: (name: string) => Promise<string>,
 ): Promise<{ added: number; skipped: number }> {
   if (!isShareData(data)) throw new Error('Arquivo de mapa inválido');
   let added = 0;
@@ -42,7 +42,7 @@ export async function mergeShare(
         stars: s.stars, sharedFrom: data.from, originId: s.originId,
       });
       await setCategories(db, st.id, s.categories);
-      const photo = s.photo && photos[s.photo] ? await savePhoto(s.photo, photos[s.photo]) : null;
+      const photo = s.photo && photos.has(s.photo) ? await savePhoto(s.photo) : null;
       if (s.note || photo) {
         await addVisit(db, { storeId: st.id, tripId: null, at: Date.now(), note: s.note, photo, lat: s.lat, lng: s.lng });
       }

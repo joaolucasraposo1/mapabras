@@ -5,7 +5,7 @@ import { addVisit } from '../src/db/visits';
 import { addTripPoints, startTrip } from '../src/db/trips';
 import { setSetting } from '../src/db/settings';
 import { exportAll, importAll } from '../src/db/transfer';
-import { packZip, shouldRemindBackup, unpackZip } from '../src/lib/backupFormat';
+import { readDataZip, shouldRemindBackup, writeDataZip } from '../src/lib/backupFormat';
 import type { Db } from '../src/db/db';
 import { strToU8, zipSync } from 'fflate';
 
@@ -28,11 +28,38 @@ async function seeded(): Promise<Db> {
   return db;
 }
 
-test('ida e volta: exportar, zipar, deszipar e importar dá os mesmos dados', async () => {
+// Zip em memória, lido em pedaços de 1 KB (no iPhone ele vai e volta de um arquivo).
+async function roundTrip(json: unknown, photos: Record<string, Uint8Array>) {
+  const chunks: Uint8Array[] = [];
+  await writeDataZip(json, Object.keys(photos), async (n) => photos[n], (c) => chunks.push(c));
+  return fromChunks(chunks);
+}
+function fromChunks(chunks: Uint8Array[]) {
+  const all = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
+  let o = 0;
+  for (const c of chunks) {
+    all.set(c, o);
+    o += c.length;
+  }
+  return all;
+}
+async function read(bytes: Uint8Array) {
+  let off = 0;
+  const got: Record<string, Uint8Array> = {};
+  const json = await readDataZip(
+    async () => (off < bytes.length ? bytes.slice(off, (off += 1024)) : null),
+    async (n, b) => {
+      got[n] = b;
+    },
+    'Arquivo de backup inválido',
+  );
+  return { json, photos: got };
+}
+
+test('ida e volta: exportar, zipar, ler em pedaços e importar dá os mesmos dados', async () => {
   const src = await seeded();
   const data = await exportAll(src);
-  const zip = packZip(data, { 'a.jpg': new Uint8Array([1, 2, 3]) });
-  const back = unpackZip(zip);
+  const back = await read(await roundTrip(data, { 'a.jpg': new Uint8Array([1, 2, 3]) }));
   expect(back.photos['a.jpg']).toEqual(new Uint8Array([1, 2, 3]));
 
   const dst = await openTestDb();
@@ -41,6 +68,12 @@ test('ida e volta: exportar, zipar, deszipar e importar dá os mesmos dados', as
   expect(await exportAll(dst)).toEqual({ ...data, exportedAt: expect.any(Number) });
   const stores = await listStores(dst);
   expect(stores.find((s) => s.name === 'Calcinhas')!.categories.sort()).toEqual(['Calcinhas', 'Lingerie']);
+});
+
+test('fotos com caminho estranho no zip são ignoradas', async () => {
+  const bytes = fromChunks([zipSync({ 'dados.json': strToU8('{}'), 'fotos/../x.jpg': new Uint8Array([1]), 'fotos/ok.jpg': new Uint8Array([2]) })]);
+  const back = await read(bytes);
+  expect(Object.keys(back.photos)).toEqual(['ok.jpg']);
 });
 
 test('importar arquivo de outro formato dá erro e não muda nada', async () => {
@@ -59,12 +92,12 @@ test('importar com tabela quebrada desfaz tudo', async () => {
   expect(await exportAll(db)).toEqual({ ...before, exportedAt: expect.any(Number) });
 });
 
-test('bytes aleatórios não são backup', () => {
-  expect(() => unpackZip(new Uint8Array([1, 2, 3, 4, 5]))).toThrow('Arquivo de backup inválido');
+test('bytes aleatórios não são backup', async () => {
+  await expect(read(new Uint8Array([1, 2, 3, 4, 5]))).rejects.toThrow('Arquivo de backup inválido');
 });
 
-test('zip sem dados.json não é backup', () => {
-  expect(() => unpackZip(zipSync({ 'outro.txt': strToU8('oi') }))).toThrow('Arquivo de backup inválido');
+test('zip sem dados.json não é backup', async () => {
+  await expect(read(zipSync({ 'outro.txt': strToU8('oi') }))).rejects.toThrow('Arquivo de backup inválido');
 });
 
 describe('lembrete de backup', () => {

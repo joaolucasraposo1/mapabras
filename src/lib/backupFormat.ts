@@ -1,4 +1,5 @@
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8 } from 'fflate';
+import { readZipStream, writeZipStream } from './zipStream';
 
 export type BackupData = {
   format: 'mapabras-backup';
@@ -18,34 +19,51 @@ export function shouldRemindBackup(lastBackupAt: number | null, storeCount: numb
 const DATA_FILE = 'dados.json';
 const PHOTO_DIR = 'fotos/';
 
-/** Junta os dados (dados.json) e as fotos (pasta fotos/) num único zip. */
-export function packZip(json: unknown, photos: Record<string, Uint8Array>): Uint8Array {
-  const files: Record<string, Uint8Array> = { [DATA_FILE]: strToU8(JSON.stringify(json)) };
-  for (const [name, bytes] of Object.entries(photos)) files[PHOTO_DIR + name] = bytes;
-  return zipSync(files, { level: 0 });
+/**
+ * Grava um zip com os dados (dados.json) e as fotos (pasta fotos/), lendo uma foto por vez
+ * e entregando os pedaços a `write`. Usado pelo backup e pelo compartilhamento.
+ */
+export async function writeDataZip(
+  json: unknown,
+  photoNames: string[],
+  readPhoto: (name: string) => Promise<Uint8Array>,
+  write: (chunk: Uint8Array) => void,
+): Promise<void> {
+  await writeZipStream(
+    [
+      { name: DATA_FILE, read: async () => strToU8(JSON.stringify(json)) },
+      ...[...new Set(photoNames)].map((n) => ({ name: PHOTO_DIR + n, read: () => readPhoto(n) })),
+    ],
+    write,
+  );
 }
 
-export function unpackZip(
-  bytes: Uint8Array,
-  invalidMessage = 'Arquivo de backup inválido',
-): { json: unknown; photos: Record<string, Uint8Array> } {
-  let files: Record<string, Uint8Array>;
+/**
+ * Lê um zip em pedaços: entrega cada foto a `onPhoto` assim que chega e devolve o conteúdo de dados.json.
+ * Fotos com nomes estranhos (subpastas, "..") são ignoradas.
+ */
+export async function readDataZip(
+  readChunk: () => Promise<Uint8Array | null>,
+  onPhoto: (name: string, data: Uint8Array) => Promise<void>,
+  invalidMessage: string,
+): Promise<unknown> {
+  let json: unknown = undefined;
+  let found = false;
   try {
-    files = unzipSync(bytes);
+    await readZipStream(readChunk, async (path, data) => {
+      if (path === DATA_FILE) {
+        found = true;
+        json = JSON.parse(strFromU8(data));
+        return;
+      }
+      const name = path.slice(PHOTO_DIR.length);
+      if (path.startsWith(PHOTO_DIR) && name && !name.includes('/') && !name.includes('..')) {
+        await onPhoto(name, data);
+      }
+    });
   } catch {
     throw new Error(invalidMessage);
   }
-  if (!files[DATA_FILE]) throw new Error(invalidMessage);
-  let json: unknown;
-  try {
-    json = JSON.parse(strFromU8(files[DATA_FILE]));
-  } catch {
-    throw new Error(invalidMessage);
-  }
-  const photos: Record<string, Uint8Array> = {};
-  for (const [path, data] of Object.entries(files)) {
-    const name = path.slice(PHOTO_DIR.length);
-    if (path.startsWith(PHOTO_DIR) && name && !name.includes('/') && !name.includes('..')) photos[name] = data;
-  }
-  return { json, photos };
+  if (!found) throw new Error(invalidMessage);
+  return json;
 }

@@ -7,10 +7,9 @@ import { getSetting, setSetting } from '../db/settings';
 import type { StoreSummary } from '../db/types';
 import { EMPTY_FILTER, filterSortStores, type StoreFilter } from '../lib/storeFilter';
 import { buildShare } from '../lib/shareFormat';
-import { packZip } from '../lib/backupFormat';
 import { toKml } from '../lib/kml';
-import { pickFileBytes, readPhotos, shareBytes } from '../lib/files';
-import { importMapBytes, importResultText } from '../lib/importMap';
+import { pickFileUri, shareDataZip, shareText } from '../lib/files';
+import { importMapFile, importResultText } from '../lib/importMap';
 import { StoreFilterBar } from './StoreFilterBar';
 
 export function CompartilharSection({ busy, setBusy }: { busy: boolean; setBusy: (msg: string | null) => void }) {
@@ -45,8 +44,7 @@ export function CompartilharSection({ busy, setBusy }: { busy: boolean; setBusy:
       const name = from.trim() || 'Mapa BRAS';
       await setSetting(db, 'shareName', name);
       const data = buildShare(chosen, name, withPhotos);
-      const photos = withPhotos ? await readPhotos(data.stores.flatMap((s) => (s.photo ? [s.photo] : []))) : {};
-      await shareBytes('MapaBRAS-mapa.mapabras', packZip(data, photos), 'application/zip');
+      await shareDataZip('MapaBRAS-mapa.mapabras', data, data.stores.flatMap((s) => (s.photo ? [s.photo] : [])));
     } catch (e) {
       Alert.alert('Não foi possível compartilhar', (e as Error).message);
     } finally {
@@ -57,7 +55,7 @@ export function CompartilharSection({ busy, setBusy }: { busy: boolean; setBusy:
   async function exportarKml() {
     if (!chosen.length) return;
     try {
-      await shareBytes('MapaBRAS.kml', toKml(chosen, `Mapa BRAS${from.trim() ? ` de ${from.trim()}` : ''}`), 'application/vnd.google-earth.kml+xml');
+      await shareText('MapaBRAS.kml', toKml(chosen, `Mapa BRAS${from.trim() ? ` de ${from.trim()}` : ''}`), 'application/vnd.google-earth.kml+xml');
       Alert.alert(
         'Como abrir no Google Maps',
         '1. No computador, abra mymaps.google.com\n2. Toque em "Criar mapa"\n3. Em "Importar", escolha o arquivo MapaBRAS.kml\n\nO mapa aparece no Google Maps da pessoa, em "Você › Mapas".',
@@ -68,11 +66,11 @@ export function CompartilharSection({ busy, setBusy }: { busy: boolean; setBusy:
   }
 
   async function importar() {
-    const bytes = await pickFileBytes();
-    if (!bytes) return;
+    const uri = await pickFileUri();
+    if (!uri) return;
     setBusy('Importando o mapa…');
     try {
-      Alert.alert('Mapa importado', importResultText(await importMapBytes(db, bytes)));
+      Alert.alert('Mapa importado', importResultText(await importMapFile(db, uri)));
       await reload();
     } catch (e) {
       Alert.alert('Não foi possível importar', (e as Error).message);

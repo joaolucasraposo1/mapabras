@@ -50,8 +50,8 @@ test('sem fotos, photo vai null', async () => {
 test('importar o mesmo arquivo duas vezes não duplica', async () => {
   const data = await senderData(false);
   const db = await newDb();
-  expect(await mergeShare(db, data, {}, noPhoto)).toEqual({ added: 2, skipped: 0 });
-  expect(await mergeShare(db, data, {}, noPhoto)).toEqual({ added: 0, skipped: 2 });
+  expect(await mergeShare(db, data, new Set(), noPhoto)).toEqual({ added: 2, skipped: 0 });
+  expect(await mergeShare(db, data, new Set(), noPhoto)).toEqual({ added: 0, skipped: 2 });
   const stores = await listStores(db);
   expect(stores).toHaveLength(2);
   const ana = stores.find((s) => s.name === 'Calcinhas Ana')!;
@@ -63,7 +63,7 @@ test('loja parecida a 10 m é pulada e a nota local continua', async () => {
   const data = await senderData(false);
   const db = await newDb();
   const mine = await createStore(db, { ...base, ...north(10), name: 'calcinhas ána', stars: 2 });
-  const r = await mergeShare(db, data, {}, noPhoto);
+  const r = await mergeShare(db, data, new Set(), noPhoto);
   expect(r).toEqual({ added: 1, skipped: 1 });
   const stores = await listStores(db);
   expect(stores.find((s) => s.id === mine.id)!.stars).toBe(2);
@@ -73,7 +73,7 @@ test('fotos do arquivo são gravadas e ligadas à visita', async () => {
   const data = await senderData(true);
   const db = await newDb();
   const saved: string[] = [];
-  await mergeShare(db, data, { 'a.jpg': new Uint8Array([9]) }, async (name) => {
+  await mergeShare(db, data, new Set(['a.jpg']), async (name) => {
     saved.push(name);
     return `novo-${name}`;
   });
@@ -85,8 +85,8 @@ test('formato errado dá erro e não muda nada', async () => {
   const db = await newDb();
   await createStore(db, { ...base, ...here });
   const before = await exportAll(db);
-  await expect(mergeShare(db, { format: 'mapabras-backup' }, {}, noPhoto)).rejects.toThrow('Arquivo de mapa inválido');
-  await expect(mergeShare(db, { format: 'mapabras-share', version: 1, from: 'x', stores: [{ lat: 'a' }] }, {}, noPhoto))
+  await expect(mergeShare(db, { format: 'mapabras-backup' }, new Set(), noPhoto)).rejects.toThrow('Arquivo de mapa inválido');
+  await expect(mergeShare(db, { format: 'mapabras-share', version: 1, from: 'x', stores: [{ lat: 'a' }] }, new Set(), noPhoto))
     .rejects.toThrow('Arquivo de mapa inválido');
   expect(await exportAll(db)).toEqual({ ...before, exportedAt: expect.any(Number) });
 });

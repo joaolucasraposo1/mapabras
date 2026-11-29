@@ -5,8 +5,7 @@ import { useDb } from '../lib/dbContext';
 import { getSetting, setSetting } from '../db/settings';
 import { exportAll, importAll } from '../db/transfer';
 import { listVisits } from '../db/visits';
-import { packZip, unpackZip } from '../lib/backupFormat';
-import { pickFileBytes, readPhotos, shareBytes, today, writePhotos } from '../lib/files';
+import { pickFileUri, readDataZipFile, shareDataZip, today, writePhoto } from '../lib/files';
 import { AvatarPicker } from '../components/AvatarPicker';
 import type { AvatarId } from '../components/Avatar';
 import { CompartilharSection } from '../components/CompartilharSection';
@@ -34,8 +33,8 @@ export default function AjustesScreen() {
     setBusy('Preparando o backup…');
     try {
       const data = await exportAll(db);
-      const photos = await readPhotos((await listVisits(db)).flatMap((v) => (v.photo ? [v.photo] : [])));
-      await shareBytes(`MapaBRAS-backup-${today()}.zip`, packZip(data, photos), 'application/zip');
+      const photos = (await listVisits(db)).flatMap((v) => (v.photo ? [v.photo] : []));
+      await shareDataZip(`MapaBRAS-backup-${today()}.zip`, data, photos);
       await setSetting(db, 'lastBackupAt', String(Date.now()));
       await reload();
     } catch (e) {
@@ -51,13 +50,12 @@ export default function AjustesScreen() {
       {
         text: 'Escolher arquivo',
         onPress: async () => {
-          const bytes = await pickFileBytes();
-          if (!bytes) return;
+          const uri = await pickFileUri();
+          if (!uri) return;
           setBusy('Restaurando…');
           try {
-            const { json, photos } = unpackZip(bytes);
+            const json = await readDataZipFile(uri, writePhoto, 'Arquivo de backup inválido');
             await importAll(db, json);
-            await writePhotos(photos);
             await reload();
             Alert.alert('Backup restaurado', 'Suas lojas e viagens voltaram.');
           } catch (e) {

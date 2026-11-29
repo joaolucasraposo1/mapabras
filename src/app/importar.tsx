@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { File } from 'expo-file-system';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useDb } from '../lib/dbContext';
-import { importMapBytes, importResultText } from '../lib/importMap';
+import { importMapFile, importResultText } from '../lib/importMap';
 
 export default function ImportarScreen() {
   const db = useDb();
@@ -17,8 +16,7 @@ export default function ImportarScreen() {
         return;
       }
       try {
-        const bytes = await new File(uri).bytes();
-        setMsg(importResultText(await importMapBytes(db, bytes)));
+        setMsg(importResultText(await importMapFile(db, uri)));
       } catch (e) {
         setMsg(`Não foi possível importar: ${(e as Error).message}`);
       }
