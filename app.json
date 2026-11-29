@@ -8,7 +8,34 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "br.mapabras.app"
+      "bundleIdentifier": "br.mapabras.app",
+      "infoPlist": {
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "Mapa BRAS",
+            "LSHandlerRank": "Owner",
+            "LSItemContentTypes": [
+              "br.mapabras.mapa"
+            ]
+          }
+        ],
+        "UTExportedTypeDeclarations": [
+          {
+            "UTTypeIdentifier": "br.mapabras.mapa",
+            "UTTypeDescription": "Mapa BRAS",
+            "UTTypeConformsTo": [
+              "public.data",
+              "public.zip-archive"
+            ],
+            "UTTypeTagSpecification": {
+              "public.filename-extension": [
+                "mapabras"
+              ]
+            }
+          }
+        ],
+        "LSSupportsOpeningDocumentsInPlace": false
+      }
     },
     "plugins": [
       "expo-router",

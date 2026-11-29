@@ -37,6 +37,7 @@ function AvatarGate() {
       <Stack.Screen name="historico" options={{ title: 'Minhas viagens' }} />
       <Stack.Screen name="viagem/[id]" options={{ title: 'Viagem' }} />
       <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
+      <Stack.Screen name="importar" options={{ title: 'Importar mapa' }} />
     </Stack>
   );
 }
